@@ -1,0 +1,8 @@
+# Carpeta con las librerías instaladas (se recrea con "npm install").
+node_modules
+# Carpeta del proyecto compilado (se recrea con "npm run build").
+dist
+# Variables privadas de cada computador.
+.env
+# Archivos molestos de los sistemas operativos.
+.DS_Store

@@ -5,3 +5,7 @@
 
 postgres_data/
 *.log
+/docs/requerimientos/
+
+# Carpetas temporales de pruebas
+backend/.pytest-*/

@@ -1,10 +1,19 @@
 import os
 from uuid import uuid4
 
-from flask import Blueprint, current_app, request
+from flask import Blueprint, current_app, request, send_from_directory
+from flask_jwt_extended import get_jwt, get_jwt_identity
 from PIL import Image, UnidentifiedImageError
+import psycopg
 
-from ..utils.permisos import SUBDIRECTOR_DEL_CENTRO, requiere_roles
+from ..database import get_connection
+from ..services.acceso_agenda import puede_consultar
+from ..utils.permisos import (
+    SUBDIRECTOR_DEL_CENTRO,
+    SUPERVISOR_DEL_CONTRATO,
+    AREA_DE_VIATICOS,
+    requiere_roles,
+)
 
 
 firmas_bp = Blueprint("firmas", __name__)
@@ -33,7 +42,7 @@ def subir_firma(id_agenda):
         with Image.open(archivo.stream) as image:
             image_format = image.format
             image.verify()
-    except (UnidentifiedImageError, OSError, SyntaxError):
+    except (UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError):
         return {
             "mensaje": "Solo se permiten imágenes PNG, JPG o JPEG"
         }, 415
@@ -67,9 +76,78 @@ def subir_firma(id_agenda):
             "mensaje": "No fue posible guardar la imagen"
         }, 500
 
+    documento = get_jwt_identity()
+    try:
+        with get_connection() as connection:
+            agenda = connection.execute(
+                """
+                SELECT a.id_agenda, e.nombre_estado
+                  FROM agendas AS a
+                  JOIN estados_agenda AS e
+                    ON e.id_estado_agenda = a.id_estado_agenda
+                 WHERE a.id_agenda = %s
+                """,
+                (id_agenda,),
+            ).fetchone()
+            if agenda is None:
+                os.remove(destination)
+                return {"mensaje": "Agenda no encontrada"}, 404
+            if agenda["nombre_estado"] != "En firma del subdirector":
+                os.remove(destination)
+                return {
+                    "mensaje": "La agenda no se encuentra en la etapa de firma"
+                }, 409
+            connection.execute(
+                """
+                INSERT INTO firmas_documentos (
+                    id_agenda, documento_usuario, tipo_firma,
+                    archivo_firma_url, fecha_firma
+                ) VALUES (%s, %s, 'Subdirector', %s, CURRENT_TIMESTAMP)
+                """,
+                (id_agenda, documento, filename),
+            )
+            connection.commit()
+    except psycopg.Error:
+        if os.path.exists(destination):
+            os.remove(destination)
+        return {"mensaje": "No fue posible registrar la firma"}, 503
+
     return {
         "mensaje": "Firma guardada correctamente",
         "archivo": filename,
         "id_agenda": id_agenda,
-        "asociada_a_base_datos": False,
+        "asociada_a_base_datos": True,
     }, 201
+
+
+@firmas_bp.get("/<int:id_agenda>/firmas/<filename>")
+@requiere_roles(
+    SUBDIRECTOR_DEL_CENTRO,
+    SUPERVISOR_DEL_CONTRATO,
+    AREA_DE_VIATICOS,
+)
+def consultar_firma(id_agenda, filename):
+    try:
+        with get_connection() as connection:
+            if not puede_consultar(connection, id_agenda, get_jwt_identity(), get_jwt()["rol"]):
+                return {"mensaje": "Firma no encontrada"}, 404
+            firma = connection.execute(
+                """
+                SELECT archivo_firma_url
+                  FROM firmas_documentos
+                 WHERE id_agenda = %s
+                   AND archivo_firma_url = %s
+                 ORDER BY fecha_firma DESC
+                 LIMIT 1
+                """,
+                (id_agenda, filename),
+            ).fetchone()
+    except psycopg.Error:
+        return {"mensaje": "No fue posible consultar la firma"}, 503
+    if firma is None:
+        return {"mensaje": "Firma no encontrada"}, 404
+    return send_from_directory(
+        current_app.config["FIRMAS_UPLOAD_FOLDER"],
+        filename,
+        as_attachment=False,
+    )

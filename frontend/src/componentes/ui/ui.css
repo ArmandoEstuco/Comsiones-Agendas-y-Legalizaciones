@@ -1,0 +1,116 @@
+/* ARCHIVO: src/componentes/ui/ui.css
+   PARA QUÉ SIRVE: estilos de las piezas reutilizables (Botón, CampoTexto) y de la tarjeta de panel. */
+
+/* ---------- BOTÓN ---------- */
+
+/* Botón principal verde (el de "Ingresar"). */
+.btn {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--verde-oscuro);
+  color: var(--blanco);
+  /* Usa la misma letra que el resto de la página. */
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  /* Animación suave al pasar el mouse. */
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+/* Al pasar el mouse: verde oscuro y sube un poquito. */
+.btn:hover {
+  background: var(--verde-oscuro);
+  transform: translateY(-1px);
+}
+
+/* Variante que ocupa todo el ancho (como el botón del formulario de ingreso). */
+.btn-completo {
+  width: 100%;
+  margin-top: 4px;
+  padding: 13px;
+}
+
+/* ---------- CAMPOS DE FORMULARIO ---------- */
+
+/* Cada campo mantiene su etiqueta y su mensaje de validación juntos. */
+.campo {
+  margin-bottom: 18px;
+}
+
+/* Etiqueta encima de la caja. */
+.campo label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+
+/* Caja de texto. */
+.campo input {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid #cbd4c8;
+  border-radius: 9px;
+  font: inherit;
+}
+
+/* Cuando la caja está activa: borde verde y un halo suave. */
+.campo input:focus {
+  border-color: var(--verde);
+  outline: 3px solid rgba(57, 169, 0, 0.16);
+}
+
+.campo input:focus-visible {
+  outline: 3px solid #0b668d;
+  outline-offset: 3px;
+}
+
+/* Cuando hay un error: borde rojo. */
+.campo input.error {
+  border-color: var(--rojo-error);
+}
+
+/* Mensaje de error en rojo debajo del campo. */
+.mensaje-error {
+  /* Reserva una línea de alto para que el formulario no "salte" cuando aparece el error. */
+  min-height: 1.2em;
+  margin-top: 6px;
+  color: var(--rojo-error);
+  font-size: 0.85rem;
+}
+
+/* ---------- TARJETA DE PANEL (Inicio y En construcción) ---------- */
+
+/* Panel de bienvenida con jerarquía clara para saludo, rol y descripción. */
+.bienvenida {
+  padding: clamp(24px, 4vw, 42px);
+  border: 1px solid var(--borde-suave);
+  border-radius: 20px;
+  /* Degradado muy suave de blanco a verde clarito. */
+  background: linear-gradient(120deg, #fff 0%, #f5faef 100%);
+  box-shadow: 0 12px 34px rgba(32, 63, 24, 0.07);
+}
+
+/* Etiqueta pequeña en mayúsculas sobre los títulos ("PANEL PRINCIPAL"). */
+.etiqueta-seccion {
+  margin-bottom: 8px;
+  color: var(--verde-oscuro);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* Saludo grande: "Hola, Luna". clamp() hace que el tamaño crezca con la pantalla entre 1.8 y 2.5 rem. */
+.saludo {
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1.15;
+}
+
+/* Frase de bienvenida. */
+.texto-bienvenida {
+  max-width: 650px;
+  margin-top: 18px;
+  color: var(--texto-suave);
+  line-height: 1.6;
+}

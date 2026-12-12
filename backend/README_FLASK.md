@@ -12,19 +12,29 @@ Flask se usa `run.py`.
 ## Instalación en PowerShell
 
 ```powershell
-cd backend
+Set-Location .\backend
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 notepad .env
-python run.py
 ```
 
 Configure `backend/.env` antes de iniciar. El Compose actual publica PostgreSQL en
 `localhost:5438`, por lo que el ejemplo Flask usa `DB_PORT=5438`. Si Flask corre
 dentro de un contenedor de la misma red Docker, use `DB_HOST=db` y `DB_PORT=5432`.
 No copie credenciales reales a Git.
+
+## Inicio integrado
+
+Desde la raíz del proyecto, ejecute `.\iniciar-sical.ps1` en PowerShell. Este
+comando compila el frontend y luego inicia Flask con el entorno virtual existente.
+La interfaz queda en `http://127.0.0.1:5000/` y la API conserva el prefijo `/api`.
+Detenga el servidor con `Ctrl+C`. El script aborta claramente si el puerto 5000 ya
+está en uso; no detiene procesos existentes.
+
+Para desarrollo separado, inicie Flask y ejecute `npm.cmd run dev` desde
+`frontend`; Vite reenvía `/api` al backend local.
 
 ## Catálogo de rutas de la API
 
@@ -38,6 +48,7 @@ el catálogo funcional del módulo y todavía no existen en el servidor.
 |---|---|---|---|---|---|
 | GET | `/api/salud` | Nada | `200`: `{"estado":"ok","base_datos":"conectada"}`. `503` si PostgreSQL no responde. | Público | Implementada |
 | POST | `/api/auth/login` | JSON: `{"correo":"usuario@ejemplo.com","contrasena":"..."}` | `200`: `mensaje`, `token` JWT y `usuario` con `id`, `correo` y `rol`, sin hash. `401` por credenciales inválidas. `429` por exceso de intentos. | Público | Implementada |
+| GET | `/api/auth/yo` | JWT en `Authorization: Bearer <token>`. | `200`: datos del usuario activo actualizados desde PostgreSQL. `401` si la cuenta no existe o está inactiva. | Sesión JWT | Implementada |
 | GET | `/api/dias-festivos?anio=2026` | Query `anio`, entero. | `200`: `{"anio":2026,"dias_festivos":[{"id":1,"fecha":"2026-01-01","nombre":"Año Nuevo","anio":2026}]}`. `400` si el año es inválido. `503` si la tabla o base no está disponible. | Público | Implementada si existe `dias_festivos` |
 
 #### Ejemplo de respuesta del login

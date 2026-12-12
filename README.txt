@@ -1,5 +1,5 @@
 PROYECTO DE COMISIONES, AGENDAS Y LEGALIZACIONES
-Nota: solo hay base de datos y docker
+Infraestructura PostgreSQL y aplicación React + Flask.
 
 Requisitos:
 - Docker Desktop o Docker Engine con el complemento Docker Compose.
@@ -34,3 +34,23 @@ IMPORTANTE:
   ADVERTENCIA: down -v elimina los datos guardados en el volumen.
 - Cambia POSTGRES_PASSWORD en .env antes de usarlo fuera de un entorno local.
 - El esquema es una propuesta inicial; valida las relaciones y reglas de negocio con el equipo.
+
+Ejecución integrada de la aplicación (Windows PowerShell):
+1. Inicia PostgreSQL con la configuración local ya existente.
+2. Desde la raíz del proyecto ejecuta:
+   .\iniciar-sical.ps1
+3. Abre http://localhost:5000/
+
+El script compila frontend/ con npm.cmd run build y ejecuta backend/run.py con
+backend/.venv. Flask sirve el frontend compilado y las rutas /api; no se necesita
+Vite para el uso normal. Detén el servidor con Ctrl+C. Para editar React, usa
+frontend/ con npm.cmd run dev; Vite conserva su proxy de desarrollo hacia Flask.
+
+Comprobaciones desde PowerShell:
+   Push-Location .\frontend
+   npm.cmd test
+   npm.cmd run build
+   Pop-Location
+   Push-Location .\backend
+   & .\.venv\Scripts\python.exe -m pytest -q
+   Pop-Location

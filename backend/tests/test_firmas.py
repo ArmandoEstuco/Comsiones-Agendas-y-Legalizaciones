@@ -1,4 +1,6 @@
 from io import BytesIO
+from contextlib import contextmanager
+from unittest.mock import MagicMock, patch
 
 from PIL import Image
 from flask_jwt_extended import create_access_token
@@ -38,24 +40,52 @@ def post_signature(client, app, tmp_path, payload, rol=SUBDIRECTOR_DEL_CENTRO, t
 
 
 def test_subida_png_valida(app, client, tmp_path):
-    response = post_signature(
-        client,
-        app,
-        tmp_path,
-        {"archivo": (image_bytes("PNG"), "firma.png")},
-    )
+    connection = MagicMock()
+    connection.execute.return_value.fetchone.return_value = {
+        "id_agenda": 123,
+        "nombre_estado": "En firma del subdirector",
+    }
+
+    @contextmanager
+    def mocked_connection():
+        yield connection
+
+    with patch(
+        "app.routes.firmas.get_connection",
+        side_effect=lambda: mocked_connection(),
+    ):
+        response = post_signature(
+            client,
+            app,
+            tmp_path,
+            {"archivo": (image_bytes("PNG"), "firma.png")},
+        )
 
     assert response.status_code == 201
-    assert response.get_json()["asociada_a_base_datos"] is False
+    assert response.get_json()["asociada_a_base_datos"] is True
 
 
 def test_subida_jpg_valida(app, client, tmp_path):
-    response = post_signature(
-        client,
-        app,
-        tmp_path,
-        {"archivo": (image_bytes("JPEG"), "firma.jpg")},
-    )
+    connection = MagicMock()
+    connection.execute.return_value.fetchone.return_value = {
+        "id_agenda": 123,
+        "nombre_estado": "En firma del subdirector",
+    }
+
+    @contextmanager
+    def mocked_connection():
+        yield connection
+
+    with patch(
+        "app.routes.firmas.get_connection",
+        side_effect=lambda: mocked_connection(),
+    ):
+        response = post_signature(
+            client,
+            app,
+            tmp_path,
+            {"archivo": (image_bytes("JPEG"), "firma.jpg")},
+        )
 
     assert response.status_code == 201
 
