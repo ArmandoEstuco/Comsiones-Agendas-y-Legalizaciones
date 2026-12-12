@@ -1,0 +1,117 @@
+/* ARCHIVO: src/paginas/inicio/Inicio.css
+   PARA QUÉ SIRVE: estilos exclusivos de la pantalla de inicio (tarea S1-T10). */
+
+/* Rol de la persona, en verde oscuro. */
+.rol-actual {
+  margin-top: 9px;
+  color: var(--verde-oscuro);
+  font-weight: 700;
+}
+
+/* Sección de accesos que cambia según el rol. */
+.seccion-accesos {
+  margin-top: 34px;
+}
+
+/* Bloque del título de la sección. */
+.titulo-seccion {
+  margin-bottom: 17px;
+}
+
+/* Título "Accesos rápidos". */
+.titulo-seccion h2 {
+  font-size: 1.45rem;
+}
+
+/* Rejilla de tarjetas: tantas columnas como quepan, de 220 px como mínimo. */
+.botones-rol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+}
+
+/* Cada acceso es una tarjeta con una franja verde a la izquierda. */
+.boton-acceso {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-decoration: none;
+  min-height: 130px;
+  padding: 22px;
+  border: 1px solid var(--borde-suave);
+  border-left: 5px solid var(--verde);
+  border-radius: 14px;
+  background: var(--blanco);
+  color: var(--texto);
+  /* Alineado a la izquierda y con la misma letra de la página (es un <button>). */
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow: 0 7px 20px rgba(32, 63, 24, 0.05);
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+.boton-acceso::after {
+  content: '›';
+  color: var(--verde-oscuro);
+  font-size: 1.5rem;
+}
+
+/* Al pasar el mouse la tarjeta sube un poquito y la franja se oscurece. */
+.boton-acceso:hover {
+  transform: translateY(-3px);
+  border-left-color: var(--verde-oscuro);
+  box-shadow: 0 12px 25px rgba(32, 63, 24, 0.11);
+}
+
+/* Control de demostración, separado para que no compita con los accesos. */
+.demo-rol {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 28px;
+  padding: 16px 18px;
+  border: 1px solid var(--borde-suave);
+  border-radius: 12px;
+  background: var(--blanco);
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+/* Etiqueta del selector de demostración. */
+.demo-rol label {
+  font-weight: 600;
+}
+
+/* Lista desplegable de roles. */
+.demo-rol select {
+  min-width: 170px;
+  padding: 9px 11px;
+  border: 1px solid #cbd4c8;
+  border-radius: 8px;
+  background: var(--blanco);
+  color: var(--texto);
+  font: inherit;
+}
+
+/* Resaltado al enfocar el selector. */
+.demo-rol select:focus {
+  outline: 3px solid rgba(57, 169, 0, 0.16);
+  border-color: var(--verde);
+}
+
+/* En celulares muy estrechos el selector de demostración se apila. */
+@media (max-width: 480px) {
+  .demo-rol {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .demo-rol select {
+    width: 100%;
+  }
+}

@@ -1,0 +1,57 @@
+/* ARCHIVO: src/estilos/globales.css
+   PARA QUÉ SIRVE: colores, medidas y reglas básicas que usa TODA la aplicación.
+   Antes estaban repetidos en index.css e inicio.css; ahora están una sola vez. */
+
+/* Variables de color y medida: si quieres cambiar el verde del SENA, lo cambias solo aquí. */
+:root {
+  /* Verde principal del SENA (encabezado, botones, menú). */
+  --verde: #39a900;
+  /* Verde más oscuro para textos de énfasis y botones al pasar el mouse. */
+  --verde-oscuro: #007832;
+  /* Gris muy claro del fondo de la página. */
+  --fondo: #f5f7f4;
+  /* Color del texto normal. */
+  --texto: #000000;
+  /* Gris verdoso para textos secundarios. */
+  --texto-suave: #647064;
+  /* Blanco. */
+  --blanco: #fff;
+  /* Rojo de los mensajes de error. */
+  --rojo-error: #c62828;
+  /* Rojo oscuro para el botón de eliminar al pasar el mouse. */
+  --rojo-oscuro: #9b1c1c;
+  /* Alto del encabezado; el menú lateral móvil y el cuerpo lo usan para calcular su posición. */
+  --alto-encabezado: 70px;
+  /* Borde suave de tarjetas y tablas. */
+  --borde-suave: #e1eadc;
+}
+
+/* Reinicio básico: quita márgenes de fábrica y hace que el tamaño de los elementos sea predecible. */
+* {
+  /* El ancho incluye el relleno y el borde (más fácil de calcular). */
+  box-sizing: border-box;
+  /* Sin márgenes de fábrica. */
+  margin: 0;
+  /* Sin rellenos de fábrica. */
+  padding: 0;
+}
+
+/* Reglas del cuerpo de la página. */
+body {
+  /* Color de texto normal. */
+  color: var(--texto);
+  /* Color de fondo de toda la página. */
+  background: var(--fondo);
+  /* Tipo de letra: Calibri y, si no existe en el computador, las siguientes de la lista. */
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+/* Contenedor donde React dibuja la aplicación (ver index.html). */
+#raiz {
+  /* Ocupa como mínimo toda la altura de la pantalla. */
+  min-height: 100vh;
+  min-height: 100dvh;
+  /* Organiza encabezado, cuerpo y pie en columna. */
+  display: flex;
+  flex-direction: column;
+}

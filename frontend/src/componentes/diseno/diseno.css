@@ -1,0 +1,395 @@
+/* ---------- ENCABEZADO ---------- */
+
+/* Barra superior verde con el logo de 50 px y el nombre del sistema. */
+.encabezado {
+  /* Se queda pegada arriba aunque se haga scroll. */
+  position: sticky;
+  top: 0;
+  /* Siempre por encima del contenido. */
+  z-index: 20;
+  /* Alto mínimo de la barra. */
+  min-height: var(--alto-encabezado);
+  flex: 0 0 auto;
+  /* Coloca el botón de menú y la marca en fila, centrados verticalmente. */
+  display: flex;
+  align-items: center;
+  /* Espacio entre el botón de menú y la marca. */
+  gap: 14px;
+  /* Espacio interno de la barra. */
+  padding: 10px 24px;
+  /* Fondo verde y texto blanco. */
+  background: var(--verde-oscuro);
+  color: var(--blanco);
+}
+
+.pie .enlace-pendiente {
+  color: #dfeedb;
+}
+
+.pie .enlace-pendiente[aria-disabled='true'] {
+  cursor: default;
+}
+
+/* Grupo logo + nombre. */
+.marca {
+  display: flex;
+  align-items: center;
+  /* Permite que el texto se encoja en pantallas pequeñas en vez de desbordarse. */
+  min-width: 0;
+  gap: 12px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* Los textos dentro de la marca también pueden encogerse. */
+.marca span {
+  min-width: 0;
+}
+
+/* Círculo blanco de 50 px para destacar el logo sobre la barra verde. */
+.marca-circulo {
+  display: grid;
+  width: 50px;
+  height: 50px;
+  /* No se estira ni se encoge: siempre 50 px. */
+  flex: 0 0 50px;
+  /* Centra el logo dentro del círculo. */
+  place-items: center;
+  /* Recorta lo que se salga del círculo. */
+  overflow: hidden;
+  /* 50% convierte el cuadrado en círculo. */
+  border-radius: 50%;
+  background: var(--blanco);
+}
+
+/* Ajusta el logo completo al círculo de 50 px. */
+.marca-sena {
+  display: block;
+  width: 50px;
+  height: 50px;
+  /* Muestra la imagen completa sin deformarla. */
+  object-fit: contain;
+  object-position: center;
+  /* Truco del Sprint 1 para que el logo se vea con los colores correctos sobre fondo blanco. */
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* ---------- BOTÓN DE MENÚ (tres rayitas) ---------- */
+
+/* Botón verde con tres líneas blancas para mostrar u ocultar el menú. */
+.btn-menu {
+  display: flex;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  /* Apila las tres rayitas una debajo de otra. */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* Espacio entre rayitas. */
+  gap: 5px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--verde-oscuro);
+  color: var(--blanco);
+  /* Cursor de manito. */
+  cursor: pointer;
+}
+
+/* Cada rayita. */
+.btn-menu span {
+  display: block;
+  width: 25px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--blanco);
+}
+
+/* Contorno visible al navegar con el teclado (accesibilidad). */
+.btn-menu:focus-visible {
+  outline: 2px solid var(--blanco);
+  outline-offset: 2px;
+}
+
+/* ---------- CUERPO: menú lateral + pantalla ---------- */
+
+/* Distribuye el menú lateral y el contenido uno al lado del otro. */
+.cuerpo {
+  flex: 1 0 auto;
+  display: flex;
+  min-width: 0;
+  min-height: calc(100vh - var(--alto-encabezado));
+  min-height: calc(100dvh - var(--alto-encabezado));
+}
+
+/* Zona central donde se dibuja cada pantalla privada. */
+.contenido {
+  min-width: 0;
+  /* Ancho máximo para que se lea cómodo en monitores grandes. */
+  width: min(100%, 1280px);
+  flex: 1;
+  /* margin auto centra el contenido horizontalmente. */
+  margin: 0 auto;
+  padding: 38px clamp(20px, 4vw, 56px);
+}
+
+/* Zona central de las pantallas públicas (Ingresar): centra la tarjeta en el espacio disponible. */
+.contenido-centrado {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 40px 20px;
+}
+
+/* ---------- MENÚ LATERAL ---------- */
+
+/* Menú verde para que visualmente continúe la barra superior. */
+.menu-lateral {
+  width: 245px;
+  flex: 0 0 245px;
+  overflow: hidden;
+  padding: 20px 12px;
+  background: var(--verde-oscuro);
+  /* Animación suave al abrir y cerrar en escritorio. */
+  transition: width 260ms ease, flex-basis 260ms ease, padding 260ms ease, opacity 180ms ease;
+}
+
+/* Enlaces del menú y botón "Cerrar sesión" comparten el mismo aspecto. */
+.menu-lateral a,
+.menu-lateral .menu-boton-salir {
+  display: block;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 9px;
+  /* Fondo transparente para que se vea el verde del menú. */
+  background: transparent;
+  color: var(--blanco);
+  text-decoration: none;
+  text-align: left;
+  /* "inherit" hace que el botón use la misma letra que los enlaces. */
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+/* Resaltado al pasar el mouse y en la opción de la página actual. */
+.menu-lateral a:hover,
+.menu-lateral a.activo,
+.menu-lateral .menu-boton-salir:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* En escritorio, menú cerrado: se encoge hasta desaparecer. */
+.menu-lateral.cerrado {
+  width: 0;
+  min-width: 0;
+  flex-basis: 0;
+  padding-right: 0;
+  padding-left: 0;
+  opacity: 0;
+  /* Evita hacer clic en un menú invisible. */
+  pointer-events: none;
+}
+
+/* ---------- PIE DE PÁGINA ---------- */
+
+/* Pie azul oscuro con degradado suave. */
+.pie {
+  flex: 0 0 auto;
+  background: linear-gradient(180deg, #00304d 0%, #00243a 100%);
+  color: #dfeedb;
+  font-size: 0.92rem;
+  position: relative;
+}
+
+/* Columnas: quiénes somos, enlaces, soporte y proyecto. */
+.pie-columnas {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 36px 24px 24px;
+  display: grid;
+  /* Tantas columnas como quepan, cada una de 210 px como mínimo. */
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 28px;
+}
+
+/* Títulos de cada columna con una línea blanca debajo. */
+.pie h3 {
+  color: var(--blanco);
+  font-size: 1rem;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--blanco);
+  display: inline-block;
+}
+
+/* Párrafos del pie con buen espacio entre líneas. */
+.pie p {
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+
+/* Listas del pie sin viñetas. */
+.pie ul {
+  list-style: none;
+}
+
+/* Espacio entre elementos de lista. */
+.pie li {
+  margin-bottom: 8px;
+}
+
+/* Enlaces del pie. */
+.pie a {
+  color: #dfeedb;
+  text-decoration: none;
+  transition: color 0.2s, padding-left 0.2s;
+}
+
+/* Al pasar el mouse el enlace se aclara y se mueve un poquito a la derecha. */
+.pie a:hover {
+  color: #9ff25b;
+  padding-left: 4px;
+}
+
+/* Estado del sistema: punto verde que parpadea + texto. */
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* El puntico verde. */
+.punto-estado {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4cd964;
+  box-shadow: 0 0 0 0 rgba(76, 217, 100, 0.7);
+  /* Animación "pulso" definida abajo, infinita y de 2 segundos. */
+  animation: pulso 2s infinite;
+}
+
+.punto-estado.demo {
+  background: #f2c94c;
+  box-shadow: none;
+  animation: none;
+}
+
+.punto-estado.comprobando {
+  background: #aab6a5;
+  box-shadow: none;
+  animation: none;
+}
+
+.punto-estado.no-disponible {
+  background: #e05252;
+  box-shadow: none;
+  animation: none;
+}
+
+/* Animación del puntico: una onda que crece y se desvanece. */
+@keyframes pulso {
+  70% {
+    box-shadow: 0 0 0 8px rgba(76, 217, 100, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(76, 217, 100, 0);
+  }
+}
+
+/* Barra inferior: copyright + enlaces legales. */
+.pie-inferior {
+  background: rgba(0, 0, 0, 0.25);
+  padding: 14px 24px;
+  display: flex;
+  /* Si no caben en una línea, bajan a la siguiente. */
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+}
+
+/* Enlaces legales en fila. */
+.pie-inferior nav {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+/* ---------- CELULAR (768 px o menos) ---------- */
+
+@media (max-width: 768px) {
+  .cuerpo {
+    flex-direction: column;
+  }
+
+  /* Barra superior más compacta. */
+  .encabezado {
+    padding: 9px 16px;
+  }
+
+  /* La marca ocupa el espacio restante junto al botón de menú. */
+  .marca {
+    flex: 1 1 auto;
+  }
+
+  /* El menú aparece debajo del encabezado y empuja el contenido para no cubrirlo. */
+  .menu-lateral {
+    position: static;
+    width: min(82vw, 300px);
+    flex: 0 0 auto;
+    max-height: 0;
+    padding: 0 12px;
+    opacity: 0;
+    transition: padding 220ms ease, opacity 180ms ease;
+    box-shadow: 12px 0 24px rgba(18, 54, 7, 0.15);
+  }
+
+  /* Menú abierto: ocupa su espacio en el flujo antes de la pantalla. */
+  .menu-lateral.abierto {
+    width: min(82vw, 300px);
+    min-width: 0;
+    max-height: none;
+    padding: 20px 12px;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Menú cerrado en celular: se colapsa sin dejar un espacio en blanco. */
+  .menu-lateral.cerrado {
+    width: min(82vw, 300px);
+    min-width: 0;
+    max-height: 0;
+    padding: 0 12px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Menos espacio alrededor de las pantallas. */
+  .contenido {
+    padding: 24px 18px;
+  }
+
+  /* Pie: copyright y enlaces uno debajo del otro, centrados. */
+  .pie-inferior {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* ---------- CELULAR MUY ESTRECHO (520 px o menos) ---------- */
+
+@media (max-width: 520px) {
+  /* Letra del nombre del sistema un poco más pequeña. */
+  .marca {
+    gap: 9px;
+    font-size: 0.92rem;
+  }
+}

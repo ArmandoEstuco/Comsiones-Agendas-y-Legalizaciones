@@ -29,7 +29,7 @@ class Config:
         os.getenv("JWT_ACCESS_TOKEN_EXPIRES", "8h")
     )
     MAX_SIGNATURE_SIZE = 1_048_576
-    MAX_CONTENT_LENGTH = MAX_SIGNATURE_SIZE
+    MAX_CONTENT_LENGTH = 1_500_000
     FIRMAS_UPLOAD_FOLDER = os.getenv(
         "FIRMAS_UPLOAD_FOLDER",
         os.path.join(

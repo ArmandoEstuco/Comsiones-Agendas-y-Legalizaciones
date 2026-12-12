@@ -39,15 +39,29 @@ JWT_ACCESS_TOKEN_EXPIRES=8h
 El valor de `JWT_SECRET_KEY` debe tener al menos 32 caracteres. Use la configuración
 del `.env` raíz para compartir las credenciales de PostgreSQL sin publicar secretos.
 
-## Inicio
-
-Desde `backend/` con el entorno virtual activo:
+## Ejecución integrada (Flask sirve React)
 
 ```powershell
-python run.py
+.\iniciar-sical.ps1
 ```
 
-La API queda disponible en `http://localhost:5000`.
+Ejecuta el comando desde la raíz del proyecto.
+
+El script compila React/Vite y luego inicia Flask con `backend\.venv`. La
+aplicación queda disponible en `http://127.0.0.1:5000/` y la API bajo `/api`;
+no se necesita mantener Vite ejecutándose. Detén Flask con `Ctrl+C`.
+
+Para compilar e iniciar Flask manualmente desde la raíz:
+
+```powershell
+Push-Location .\frontend
+npm.cmd run build
+Pop-Location
+& .\backend\.venv\Scripts\python.exe .\backend\run.py
+```
+
+Para desarrollar el frontend por separado, inicia Flask y ejecuta `npm.cmd run
+dev` desde `frontend`; Vite conserva su proxy `/api` al backend local.
 
 ## Documentación de la API REST
 
@@ -57,6 +71,7 @@ La API queda disponible en `http://localhost:5000`.
 |---|---|---|---|---|---|
 | `GET` | `/api/salud` | Ninguno | `200` con el estado de Flask y PostgreSQL; `503` si PostgreSQL no está disponible. | Público | Implementada |
 | `POST` | `/api/auth/login` | JSON con `correo` y `contrasena`. | `200` con mensaje, JWT y usuario sin contraseña; `401` si las credenciales son inválidas; `429` por exceso de intentos; `503` si el servicio no puede consultar PostgreSQL. | Público | Implementada |
+| `GET` | `/api/auth/yo` | JWT en `Authorization: Bearer <token>`. | `200` con el usuario y rol activos consultados desde PostgreSQL; `401` si la cuenta ya no está activa. | Sesión JWT | Implementada |
 | `GET` | `/api/dias-festivos?anio=2026` | Query string `anio` con un año entero. | `200` con la lista de festivos; `400` si falta el parámetro o no es válido; `503` si no puede consultar PostgreSQL. | Público | Implementada |
 | `GET` | `/api/perfil` | Ninguno. | Perfil del usuario autenticado. | Comisionado contratista | Implementada |
 | `PATCH` | `/api/perfil` | JSON con `nombres`, `apellidos` y/o `correo`. | Perfil actualizado. | Comisionado contratista | Implementada |
@@ -66,8 +81,9 @@ La API queda disponible en `http://localhost:5000`.
 | `GET` | `/api/perfil/contratos/<id_contrato>/obligaciones` | Ninguno. | Obligaciones del contrato propio. | Comisionado contratista | Implementada |
 | `PUT` | `/api/perfil/contratos/<id_contrato>/obligaciones` | JSON `{"obligaciones":[{"descripcion":"..."}]}`. | Lista reemplazada en una transacción. | Comisionado contratista | Implementada |
 
-No hay rutas protegidas por rol registradas actualmente en Flask. El decorador
-`requiere_roles(...)` existe para uso futuro, pero no se le asignó a ninguna ruta.
+Las rutas de perfil y contratos verifican el JWT y el rol contratista. La ruta de
+firmas verifica el rol de subdirector. `GET /api/auth/yo` consulta nuevamente el
+usuario activo en PostgreSQL al restaurar la sesión del frontend.
 
 ### Ejemplos de peticiones y respuestas
 

@@ -1,0 +1,153 @@
+/* ARCHIVO: src/paginas/ingresar/Ingresar.css
+   PARA QUÉ SIRVE: estilos exclusivos de la pantalla Ingresar (mockup 1, tarea S1-T09). */
+
+.ingreso-institucional {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  width: min(100%, 1060px);
+  min-height: 520px;
+  overflow: hidden;
+  border: 1px solid var(--borde-suave);
+  border-radius: 24px;
+  background: var(--blanco);
+  box-shadow: 0 20px 55px rgba(32, 63, 24, 0.12);
+}
+
+.bienvenida-ingreso {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(32px, 5vw, 68px);
+  background: linear-gradient(145deg, #005b2a, var(--verde-oscuro));
+  color: var(--blanco);
+  text-align: center;
+}
+
+.logo-ingreso {
+  display: block;
+  width: 108px;
+  height: 108px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--blanco);
+}
+
+.logo-ingreso .marca-sena {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bienvenida-ingreso h1 {
+  margin: 28px 0 12px;
+  font-size: clamp(1.85rem, 3.3vw, 2.7rem);
+  line-height: 1.1;
+}
+
+.subtitulo-ingreso {
+  max-width: 28ch;
+  font-size: clamp(1.05rem, 1.65vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.lema-ingreso {
+  margin-top: 14px;
+  line-height: 1.5;
+}
+
+.centro-ingreso {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.42);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.centro-ingreso span {
+  display: block;
+}
+
+.tarjeta-login {
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 440px);
+  padding: clamp(26px, 4vw, 48px);
+}
+
+.tarjeta-login h2 {
+  margin-bottom: 12px;
+  color: var(--verde-oscuro);
+  font-size: 1.7rem;
+}
+
+.tarjeta-login button[type='submit'] {
+  display: block;
+  margin: 20px auto 0;
+}
+
+@media (max-width: 720px) {
+  .ingreso-institucional {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    max-width: 500px;
+    border-radius: 18px;
+  }
+
+  .bienvenida-ingreso {
+    padding: 26px 20px;
+  }
+
+  .logo-ingreso {
+    width: 70px;
+    height: 70px;
+    padding: 7px;
+    border-radius: 12px;
+  }
+
+  .bienvenida-ingreso h1 {
+    margin-top: 16px;
+    font-size: clamp(1.55rem, 6vw, 1.9rem);
+  }
+
+  .centro-ingreso {
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+
+  .tarjeta-login {
+    padding: 28px 22px;
+  }
+}
+
+/* Las cuentas de prueba se despliegan debajo del formulario. */
+.tarjeta-login .cuentas-demo {
+  border-top: 1px solid var(--borde-suave);
+  margin-top: 24px;
+  padding-top: 16px;
+  font-size: 0.9rem;
+}
+.tarjeta-login .cuentas-demo summary {
+  color: var(--verde-oscuro);
+  font-weight: 600;
+  cursor: pointer;
+}
+.tarjeta-login .cuentas-demo p {
+  margin: 12px 0 8px;
+}
+.tarjeta-login .cuentas-demo ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+}
+.tarjeta-login .cuentas-demo button {
+  font: inherit;
+  padding: 7px 10px;
+  color: var(--verde-oscuro);
+  background: var(--fondo);
+  border: 1px solid var(--borde-suave);
+  border-radius: 6px;
+  cursor: pointer;
+}

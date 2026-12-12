@@ -1,6 +1,8 @@
+from contextlib import contextmanager
 from unittest.mock import patch
 
 from flask import jsonify
+from unittest.mock import MagicMock
 
 from app.utils.permisos import (
     requiere_roles,
@@ -38,6 +40,50 @@ def test_login_returns_jwt_with_role(client):
     assert response.status_code == 200
     assert response.get_json()["usuario"]["rol"] == user["rol"]
     assert response.get_json()["token"]
+
+
+def test_auth_yo_requires_jwt(client):
+    response = client.get("/api/auth/yo")
+
+    assert response.status_code == 401
+
+
+def test_auth_yo_returns_database_user_for_token(app, client):
+    from flask_jwt_extended import create_access_token
+
+    connection = MagicMock()
+    connection.execute.return_value.fetchone.return_value = {
+        "documento_usuario": "SENA-001",
+        "nombres": "Ana",
+        "apellidos": "Prueba",
+        "correo": "ana@sena.edu.co",
+        "estado": "activo",
+        "nombre_rol": "Comisionado contratista",
+    }
+
+    @contextmanager
+    def mocked_connection():
+        yield connection
+
+    with app.app_context():
+        token = create_access_token(identity="SENA-001")
+
+    with patch("app.routes.auth.get_connection", mocked_connection):
+        response = client.get(
+            "/api/auth/yo",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert response.status_code == 200
+    assert response.get_json()["usuario"] == {
+        "id": "SENA-001",
+        "documento": "SENA-001",
+        "nombre": "Ana",
+        "apellidos": "Prueba",
+        "correo": "ana@sena.edu.co",
+        "rol": "Comisionado contratista",
+        "tipo": "contratista",
+    }
 
 
 def test_festivos_rejects_invalid_year(client):

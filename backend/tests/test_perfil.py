@@ -34,13 +34,29 @@ def test_perfil_sin_jwt_es_rechazado(client):
     assert response.status_code == 401
 
 
-def test_perfil_con_rol_incorrecto_es_rechazado(app, client):
-    response = client.get(
-        "/api/perfil",
-        headers=auth_headers(app, COMISIONADO_FUNCIONARIO),
-    )
+def test_perfil_funcionario_consulta_sus_datos(app, client):
+    connection = MagicMock()
+    connection.execute.return_value.fetchone.return_value = {
+        "documento_usuario": "DEMO-S3-003",
+        "tipo_documento": "CC",
+        "nombres": "Prueba",
+        "apellidos": "Funcionario",
+        "correo": "prueba.s1.03@sena.edu.co",
+        "estado": "activo",
+        "nombre_rol": "Comisionado funcionario",
+    }
 
-    assert response.status_code == 403
+    with patch(
+        "app.routes.perfil.get_connection",
+        side_effect=lambda: mocked_connection(connection),
+    ):
+        response = client.get(
+            "/api/perfil",
+            headers=auth_headers(app, COMISIONADO_FUNCIONARIO),
+        )
+
+    assert response.status_code == 200
+    assert response.get_json()["perfil"]["nombre_rol"] == "Comisionado funcionario"
 
 
 def test_get_perfil_devuelve_datos_del_documento_jwt(app, client):
@@ -250,6 +266,7 @@ def test_put_obligaciones_reemplaza_y_hace_commit(app, client):
     connection = MagicMock()
     cursor = connection.execute.return_value
     cursor.fetchone.return_value = {
+        "id_obligacion": 20,
         "id_contrato": 10,
         "numero_contrato": "CT-10",
         "anio": 2026,
@@ -286,13 +303,13 @@ def test_put_obligaciones_rechaza_descripcion_vacia(app, client):
     assert response.status_code == 400
 
 
-def test_put_obligaciones_rechaza_id_obligacion(app, client):
+def test_put_obligaciones_rechaza_id_obligacion_invalido(app, client):
     response = client.put(
         "/api/perfil/contratos/10/obligaciones",
         headers=auth_headers(app),
         json={
             "obligaciones": [
-                {"id_obligacion": 1, "descripcion": "Texto"}
+                {"id_obligacion": "inválido", "descripcion": "Texto"}
             ]
         },
     )
